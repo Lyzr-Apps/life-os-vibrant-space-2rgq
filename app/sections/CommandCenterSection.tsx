@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FiSend, FiChevronDown, FiChevronUp, FiMessageSquare, FiExternalLink } from 'react-icons/fi'
+import { FiSend, FiChevronDown, FiChevronUp, FiMessageSquare, FiExternalLink, FiCalendar } from 'react-icons/fi'
 
 interface CommandItem {
   type?: string
@@ -42,7 +42,9 @@ interface ChatMessage {
 interface CommandCenterSectionProps {
   chatMessages: ChatMessage[]
   onSendMessage: (message: string) => void
+  onPlanMyDay: (message: string) => void
   loading: boolean
+  planLoading: boolean
   error: string | null
   useSampleData: boolean
 }
@@ -79,10 +81,11 @@ function statusColor(status?: string): string {
 }
 
 export default function CommandCenterSection(props: CommandCenterSectionProps) {
-  const { chatMessages, onSendMessage, loading, error, useSampleData } = props
+  const { chatMessages, onSendMessage, onPlanMyDay, loading, planLoading, error, useSampleData } = props
   const [input, setInput] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const isAnyLoading = loading || planLoading
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -92,9 +95,16 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
 
   const handleSend = () => {
     const msg = input.trim()
-    if (!msg || loading) return
+    if (!msg || isAnyLoading) return
     setInput('')
     onSendMessage(msg)
+  }
+
+  const handlePlan = () => {
+    const msg = input.trim()
+    if (!msg || isAnyLoading) return
+    setInput('')
+    onPlanMyDay(msg)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -121,10 +131,14 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4">
           {chatMessages.length === 0 && (
             <div className="flex items-center justify-center h-full">
-              <div className="text-center text-muted-foreground">
+              <div className="text-center text-muted-foreground max-w-sm">
                 <FiMessageSquare className="mx-auto mb-3 w-10 h-10 opacity-30" />
-                <p className="text-sm">Start by logging an assignment, idea, or asking a question.</p>
-                <p className="text-xs mt-1 opacity-60">Try: "Log assignment: Math homework due Friday"</p>
+                <p className="text-sm font-medium mb-2">Command Center</p>
+                <p className="text-xs opacity-80 mb-3">Tell me your tasks for today and hit "Plan My Day" to build your schedule with Google Calendar integration. Or use "Send" to log assignments, ideas, and more.</p>
+                <div className="text-xs opacity-60 space-y-1">
+                  <p>Plan: "Studied physics and math, need to do English essay, Python practice, basketball at 6pm"</p>
+                  <p>Log: "Log assignment: Math homework due Friday, 2 hours, high priority"</p>
+                </div>
               </div>
             </div>
           )}
@@ -180,10 +194,14 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
               </div>
             </div>
           ))}
-          {loading && (
+          {isAnyLoading && (
             <div className="flex justify-start">
               <div className="bg-card border border-border/30 shadow-sm rounded-lg p-3 max-w-[60%]">
-                <div className="space-y-2"><Skeleton className="h-3 w-48" /><Skeleton className="h-3 w-32" /></div>
+                <div className="space-y-2">
+                  {planLoading && <p className="text-xs text-accent font-medium flex items-center gap-1.5"><FiCalendar className="w-3 h-3 animate-pulse" /> Building your daily plan and creating calendar events...</p>}
+                  {loading && !planLoading && <p className="text-xs text-muted-foreground">Processing...</p>}
+                  <Skeleton className="h-3 w-48" /><Skeleton className="h-3 w-32" />
+                </div>
               </div>
             </div>
           )}
@@ -197,14 +215,19 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Log assignment, idea, or ask a question..."
+              placeholder="Tell me your tasks for today, or log an assignment/idea..."
               className="min-h-[44px] max-h-[120px] resize-none text-sm"
               rows={1}
             />
-            <Button onClick={handleSend} disabled={loading || !input.trim()} className="bg-primary text-primary-foreground hover:bg-primary/90 px-4 h-[44px]">
+            <Button onClick={handlePlan} disabled={isAnyLoading || !input.trim()} className="bg-accent text-accent-foreground hover:bg-accent/90 px-4 h-[44px] flex items-center gap-1.5" title="Plan My Day - sends tasks to the Daily Briefing Agent, builds your schedule, and creates Google Calendar events">
+              <FiCalendar className="w-4 h-4" />
+              <span className="text-xs font-medium hidden sm:inline">{planLoading ? 'Planning...' : 'Plan My Day'}</span>
+            </Button>
+            <Button onClick={handleSend} disabled={isAnyLoading || !input.trim()} className="bg-primary text-primary-foreground hover:bg-primary/90 px-4 h-[44px]" title="Send to Command Center Agent for logging and queries">
               <FiSend className="w-4 h-4" />
             </Button>
           </div>
+          <p className="text-[10px] text-muted-foreground mt-1.5 opacity-60">Use "Plan My Day" to build your schedule with calendar integration, or "Send" to log items and ask questions.</p>
         </div>
       </div>
 

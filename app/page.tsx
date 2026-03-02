@@ -247,6 +247,30 @@ export default function Page() {
     setChatLoading(false); setActiveAgentId(null)
   }, [])
 
+  const handlePlanMyDay = useCallback(async (message: string) => {
+    const timestamp = format(new Date(), 'HH:mm')
+    setChatMessages(prev => [...prev, { role: 'user', content: `[Plan My Day] ${message}`, timestamp }])
+    setChatLoading(true); setChatError(null); setBriefingLoading(true); setBriefingError(null); setActiveAgentId(DAILY_BRIEFING_AGENT)
+    try {
+      const todayStr = format(new Date(), 'yyyy-MM-dd')
+      const prompt = `Today is ${todayStr}. Here are my tasks and what I need scheduled for today:\n\n${message}\n\nPull ALL existing Google Calendar events for today first. Then build my daily execution plan around these tasks, scheduling them into free slots. Create Google Calendar events for each new block. Ensure no conflicts with existing events. Send the briefing email and return the full structured plan.`
+      const result = await callAIAgent(prompt, DAILY_BRIEFING_AGENT)
+      const parsed = parseAgentResponse(result)
+      if (parsed) {
+        setBriefingData(parsed)
+        setChatMessages(prev => [...prev, { role: 'agent', content: parsed?.summary ?? 'Your day has been planned. Check the Dashboard for the full execution plan.', data: { message: parsed?.summary ?? 'Day planned successfully. Your execution plan is now on the Dashboard and events have been added to Google Calendar.', category: 'daily_plan', items: [], action_taken: 'Created daily execution plan with Google Calendar events', reference_notes: `Strategic focus: ${Array.isArray(parsed?.strategic_focus) ? parsed.strategic_focus.join(', ') : 'N/A'}` }, timestamp: format(new Date(), 'HH:mm') }])
+      } else {
+        setBriefingError('Failed to parse the plan')
+        setChatMessages(prev => [...prev, { role: 'agent', content: 'Failed to generate the plan. Please try again.', timestamp: format(new Date(), 'HH:mm') }])
+      }
+    } catch {
+      setBriefingError('Failed to plan your day')
+      setChatError('Failed to plan your day')
+      setChatMessages(prev => [...prev, { role: 'agent', content: 'Something went wrong while planning your day. Please try again.', timestamp: format(new Date(), 'HH:mm') }])
+    }
+    setChatLoading(false); setBriefingLoading(false); setActiveAgentId(null)
+  }, [])
+
   const dailyCompleted = Object.entries(checklist).filter(([k, v]) => k.startsWith('daily_') && v).length
   const weeklyCompleted = Object.entries(checklist).filter(([k, v]) => k.startsWith('weekly_') && v).length
 
@@ -305,7 +329,7 @@ export default function Page() {
               <DashboardSection briefingData={useSampleData ? SAMPLE_BRIEFING : briefingData} briefingLoading={briefingLoading} briefingError={briefingError} onGenerateBriefing={handleGenerateBriefing} eveningData={useSampleData ? SAMPLE_EVENING : eveningData} eveningLoading={eveningLoading} eveningError={eveningError} onRunEveningReview={handleEveningReview} weeklyData={weeklyData} weeklyLoading={weeklyLoading} weeklyError={weeklyError} onGenerateWeeklyReview={handleWeeklyReview} checklist={checklist} onChecklistChange={onChecklistChange} useSampleData={useSampleData} />
             )}
             {activePage === 'command' && (
-              <CommandCenterSection chatMessages={chatMessages} onSendMessage={handleSendMessage} loading={chatLoading} error={chatError} useSampleData={useSampleData} />
+              <CommandCenterSection chatMessages={chatMessages} onSendMessage={handleSendMessage} onPlanMyDay={handlePlanMyDay} loading={chatLoading} planLoading={briefingLoading} error={chatError} useSampleData={useSampleData} />
             )}
             {activePage === 'trackers' && (
               <TrackersSection items={trackerItems} useSampleData={useSampleData} />
