@@ -1,0 +1,46 @@
+{
+  "agent_name": "Evening Review Agent",
+  "agent_id": "69a57eec690e6e7bd74bda0e",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "date": {"type": "string"},
+      "completion_percentage": {"type": "number"},
+      "non_negotiables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "habit": {"type": "string"},
+            "status": {"type": "string"},
+            "notes": {"type": "string"}
+          },
+          "required": ["habit", "status", "notes"],
+          "additionalProperties": false
+        }
+      },
+      "tasks_completed": {
+        "type": "array",
+        "items": {"type": "string"}
+      },
+      "tasks_missed": {
+        "type": "array",
+        "items": {"type": "string"}
+      },
+      "adjustment_notes": {
+        "type": "array",
+        "items": {"type": "string"}
+      },
+      "tomorrow_priorities": {
+        "type": "array",
+        "items": {"type": "string"}
+      },
+      "summary": {"type": "string"}
+    },
+    "required": ["date", "completion_percentage", "non_negotiables", "tasks_completed", "tasks_missed", "adjustment_notes", "tomorrow_priorities", "summary"],
+    "additionalProperties": false
+  }
+}

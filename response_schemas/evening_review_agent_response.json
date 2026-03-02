@@ -1,0 +1,56 @@
+{
+  "agent_name": "Evening Review Agent",
+  "agent_id": "69a57eec690e6e7bd74bda0e",
+  "description": "Evaluates the day's task completion against the morning plan, checks all non-negotiable habits, flags misses clearly, and generates concise adjustment notes for tomorrow.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "date": "string",
+    "completion_percentage": "number",
+    "non_negotiables": [
+      {
+        "habit": "string",
+        "status": "string",
+        "notes": "string"
+      }
+    ],
+    "tasks_completed": [
+      "string"
+    ],
+    "tasks_missed": [
+      "string"
+    ],
+    "adjustment_notes": [
+      "string"
+    ],
+    "tomorrow_priorities": [
+      "string"
+    ],
+    "summary": "string"
+  },
+  "example_response": {
+    "date": "sample string",
+    "completion_percentage": 0,
+    "non_negotiables": [
+      {
+        "habit": "sample string",
+        "status": "sample string",
+        "notes": "sample string"
+      }
+    ],
+    "tasks_completed": [
+      "sample string"
+    ],
+    "tasks_missed": [
+      "sample string"
+    ],
+    "adjustment_notes": [
+      "sample string"
+    ],
+    "tomorrow_priorities": [
+      "sample string"
+    ],
+    "summary": "sample string"
+  }
+}

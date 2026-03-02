@@ -1,0 +1,84 @@
+{
+  "workflow": {
+    "nodes": [
+      {"id": "input_node", "type": "Input", "label": "User Input / Scheduled Trigger", "nodeCategory": "input"},
+      {"id": "daily_briefing_agent", "type": "Agent", "label": "Daily Briefing Agent", "nodeCategory": "agent"},
+      {"id": "command_center_agent", "type": "Agent", "label": "Command Center Agent", "nodeCategory": "agent"},
+      {"id": "evening_review_agent", "type": "Agent", "label": "Evening Review Agent", "nodeCategory": "agent"},
+      {"id": "weekly_review_agent", "type": "Agent", "label": "Weekly Review Agent", "nodeCategory": "agent"},
+      {"id": "output_node", "type": "Output", "label": "Output", "nodeCategory": "end"}
+    ],
+    "edges": [
+      {"source": "input_node", "target": "daily_briefing_agent"},
+      {"source": "input_node", "target": "command_center_agent"},
+      {"source": "input_node", "target": "evening_review_agent"},
+      {"source": "input_node", "target": "weekly_review_agent"},
+      {"source": "daily_briefing_agent", "target": "output_node"},
+      {"source": "command_center_agent", "target": "output_node"},
+      {"source": "evening_review_agent", "target": "output_node"},
+      {"source": "weekly_review_agent", "target": "output_node"}
+    ]
+  },
+  "agents": {
+    "daily_briefing": {
+      "agent_id": "69a57f084d5ec7939f23f781",
+      "name": "Daily Briefing Agent",
+      "description": "Generates the structured daily execution plan by reading the OS document KB, pulling Google Calendar events, reviewing assignment/internship state, and producing the formatted morning briefing email via Gmail.",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "tools": ["GOOGLECALENDAR_LIST_CALENDARS", "GOOGLECALENDAR_FIND_EVENT", "GOOGLECALENDAR_FIND_FREE_SLOTS", "GMAIL_SEND_EMAIL"],
+      "has_knowledge_base": true,
+      "has_schedule": true
+    },
+    "command_center": {
+      "agent_id": "69a57eec4afb5731cf5c7073",
+      "name": "Command Center Agent",
+      "description": "Handles all on-demand interactions — assignment intake and deadline tracking, internship pipeline updates, idea vault categorization, prioritization queries, and general questions referencing the OS document.",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "temperature": 0.4,
+      "top_p": 0.95,
+      "tools": [],
+      "has_knowledge_base": true,
+      "has_schedule": false
+    },
+    "evening_review": {
+      "agent_id": "69a57eec690e6e7bd74bda0e",
+      "name": "Evening Review Agent",
+      "description": "Evaluates the day's task completion against the morning plan, checks all non-negotiable habits, flags misses clearly, and generates concise adjustment notes for tomorrow.",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "tools": [],
+      "has_knowledge_base": true,
+      "has_schedule": false
+    },
+    "weekly_review": {
+      "agent_id": "69a57eed690e6e7bd74bda10",
+      "name": "Weekly Review Agent",
+      "description": "Generates comprehensive Sunday strategic review covering academic progress, exam countdowns, skill roadmap, internship status, habit consistency, fitness adherence, and strategic adjustments.",
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "tools": [],
+      "has_knowledge_base": true,
+      "has_schedule": false
+    }
+  },
+  "knowledge_base": {
+    "rag_id": "69a57e9cf572c99c0ffc136f",
+    "rag_name": "lifeosknowledgebasebgwm",
+    "display_name": "Life OS Knowledge Base"
+  },
+  "schedule": {
+    "schedule_id": "69a57f1125d4d77f73300f0b",
+    "agent_id": "69a57f084d5ec7939f23f781",
+    "cron_expression": "0 6 * * *",
+    "timezone": "Asia/Kolkata",
+    "is_active": false
+  }
+}

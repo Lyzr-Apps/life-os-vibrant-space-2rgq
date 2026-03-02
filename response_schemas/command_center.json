@@ -1,0 +1,51 @@
+{
+  "agent_name": "Command Center Agent",
+  "agent_id": "69a57eec4afb5731cf5c7073",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "message": {"type": "string"},
+      "category": {"type": "string"},
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {"type": "string"},
+            "title": {"type": "string"},
+            "subject": {"type": "string"},
+            "deadline": {"type": "string"},
+            "estimated_time": {"type": "string"},
+            "priority": {"type": "string"},
+            "status": {"type": "string"},
+            "description": {"type": "string"},
+            "category": {"type": "string"},
+            "date_logged": {"type": "string"},
+            "distribution": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "day": {"type": "string"},
+                  "task": {"type": "string"},
+                  "duration": {"type": "string"}
+                },
+                "required": ["day", "task", "duration"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["type", "title", "description"],
+          "additionalProperties": false
+        }
+      },
+      "action_taken": {"type": "string"},
+      "reference_notes": {"type": "string"}
+    },
+    "required": ["message", "category", "items", "action_taken", "reference_notes"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "agent_name": "Weekly Review Agent",
+  "agent_id": "69a57eed690e6e7bd74bda10",
+  "description": "Generates comprehensive Sunday strategic review covering academic progress, exam countdowns, skill roadmap, internship status, habit consistency, fitness adherence, and strategic adjustments.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "week_of": "string",
+    "overall_score": "number",
+    "academic_progress": {
+      "subjects": [
+        {
+          "name": "string",
+          "coverage": "string",
+          "status": "string",
+          "gaps": "string"
+        }
+      ],
+      "exam_countdowns": [
+        {
+          "exam": "string",
+          "days_remaining": "number",
+          "readiness": "string"
+        }
+      ]
+    },
+    "skill_roadmap": {
+      "areas": [
+        {
+          "skill": "string",
+          "progress": "string",
+          "target": "string",
+          "status": "string"
+        }
+      ]
+    },
+    "internship_pipeline": {
+      "applications": [
+        {
+          "company": "string",
+          "role": "string",
+          "status": "string",
+          "follow_up": "string"
+        }
+      ],
+      "total_sent": "number",
+      "responses": "number"
+    },
+    "habit_consistency": {
+      "overall_percentage": "number",
+      "habits": [
+        {
+          "habit": "string",
+          "days_completed": "number",
+          "total_days": "number",
+          "percentage": "number"
+        }
+      ]
+    },
+    "fitness_adherence": {
+      "basketball_sessions": "number",
+      "exercise_sessions": "number",
+      "avg_daily_steps": "number",
+      "summary": "string"
+    },
+    "strategic_adjustments": [
+      "string"
+    ],
+    "summary": "string"
+  },
+  "example_response": {
+    "week_of": "sample string",
+    "overall_score": 0,
+    "academic_progress": {
+      "subjects": [
+        {
+          "name": "sample string",
+          "coverage": "sample string",
+          "status": "sample string",
+          "gaps": "sample string"
+        }
+      ],
+      "exam_countdowns": [
+        {
+          "exam": "sample string",
+          "days_remaining": 0,
+          "readiness": "sample string"
+        }
+      ]
+    },
+    "skill_roadmap": {
+      "areas": [
+        {
+          "skill": "sample string",
+          "progress": "sample string",
+          "target": "sample string",
+          "status": "sample string"
+        }
+      ]
+    },
+    "internship_pipeline": {
+      "applications": [
+        {
+          "company": "sample string",
+          "role": "sample string",
+          "status": "sample string",
+          "follow_up": "sample string"
+        }
+      ],
+      "total_sent": 0,
+      "responses": 0
+    },
+    "habit_consistency": {
+      "overall_percentage": 0,
+      "habits": [
+        {
+          "habit": "sample string",
+          "days_completed": 0,
+          "total_days": 0,
+          "percentage": 0
+        }
+      ]
+    },
+    "fitness_adherence": {
+      "basketball_sessions": 0,
+      "exercise_sessions": 0,
+      "avg_daily_steps": 0,
+      "summary": "sample string"
+    },
+    "strategic_adjustments": [
+      "sample string"
+    ],
+    "summary": "sample string"
+  }
+}

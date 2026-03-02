@@ -1,0 +1,132 @@
+{
+  "agent_name": "Weekly Review Agent",
+  "agent_id": "69a57eed690e6e7bd74bda10",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "week_of": {"type": "string"},
+      "overall_score": {"type": "number"},
+      "academic_progress": {
+        "type": "object",
+        "properties": {
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"},
+                "coverage": {"type": "string"},
+                "status": {"type": "string"},
+                "gaps": {"type": "string"}
+              },
+              "required": ["name", "coverage", "status", "gaps"],
+              "additionalProperties": false
+            }
+          },
+          "exam_countdowns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exam": {"type": "string"},
+                "days_remaining": {"type": "number"},
+                "readiness": {"type": "string"}
+              },
+              "required": ["exam", "days_remaining", "readiness"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["subjects", "exam_countdowns"],
+        "additionalProperties": false
+      },
+      "skill_roadmap": {
+        "type": "object",
+        "properties": {
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "skill": {"type": "string"},
+                "progress": {"type": "string"},
+                "target": {"type": "string"},
+                "status": {"type": "string"}
+              },
+              "required": ["skill", "progress", "target", "status"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["areas"],
+        "additionalProperties": false
+      },
+      "internship_pipeline": {
+        "type": "object",
+        "properties": {
+          "applications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "company": {"type": "string"},
+                "role": {"type": "string"},
+                "status": {"type": "string"},
+                "follow_up": {"type": "string"}
+              },
+              "required": ["company", "role", "status", "follow_up"],
+              "additionalProperties": false
+            }
+          },
+          "total_sent": {"type": "number"},
+          "responses": {"type": "number"}
+        },
+        "required": ["applications", "total_sent", "responses"],
+        "additionalProperties": false
+      },
+      "habit_consistency": {
+        "type": "object",
+        "properties": {
+          "overall_percentage": {"type": "number"},
+          "habits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "habit": {"type": "string"},
+                "days_completed": {"type": "number"},
+                "total_days": {"type": "number"},
+                "percentage": {"type": "number"}
+              },
+              "required": ["habit", "days_completed", "total_days", "percentage"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["overall_percentage", "habits"],
+        "additionalProperties": false
+      },
+      "fitness_adherence": {
+        "type": "object",
+        "properties": {
+          "basketball_sessions": {"type": "number"},
+          "exercise_sessions": {"type": "number"},
+          "avg_daily_steps": {"type": "number"},
+          "summary": {"type": "string"}
+        },
+        "required": ["basketball_sessions", "exercise_sessions", "avg_daily_steps", "summary"],
+        "additionalProperties": false
+      },
+      "strategic_adjustments": {
+        "type": "array",
+        "items": {"type": "string"}
+      },
+      "summary": {"type": "string"}
+    },
+    "required": ["week_of", "overall_score", "academic_progress", "skill_roadmap", "internship_pipeline", "habit_consistency", "fitness_adherence", "strategic_adjustments", "summary"],
+    "additionalProperties": false
+  }
+}

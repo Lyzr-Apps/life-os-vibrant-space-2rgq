@@ -1,0 +1,77 @@
+{
+  "agent_name": "Daily Briefing Agent",
+  "agent_id": "69a57f084d5ec7939f23f781",
+  "agent_type": "json",
+  "accessor": "json",
+  "has_module_outputs": false,
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "strategic_focus": {
+        "type": "array",
+        "items": {"type": "string"}
+      },
+      "academic_blocks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "subject": {"type": "string"},
+            "time": {"type": "string"},
+            "task": {"type": "string"},
+            "duration": {"type": "string"}
+          },
+          "required": ["subject", "time", "task", "duration"],
+          "additionalProperties": false
+        }
+      },
+      "skill_block": {
+        "type": "object",
+        "properties": {
+          "focus": {"type": "string"},
+          "time": {"type": "string"},
+          "tasks": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["focus", "time", "tasks"],
+        "additionalProperties": false
+      },
+      "fitness_block": {
+        "type": "object",
+        "properties": {
+          "activity": {"type": "string"},
+          "time": {"type": "string"},
+          "details": {"type": "string"}
+        },
+        "required": ["activity", "time", "details"],
+        "additionalProperties": false
+      },
+      "financial_block": {
+        "type": "object",
+        "properties": {
+          "focus": {"type": "string"},
+          "time": {"type": "string"},
+          "tasks": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["focus", "time", "tasks"],
+        "additionalProperties": false
+      },
+      "reflection_prompt": {"type": "string"},
+      "email_status": {"type": "string"},
+      "calendar_events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {"type": "string"},
+            "time": {"type": "string"}
+          },
+          "required": ["title", "time"],
+          "additionalProperties": false
+        }
+      },
+      "summary": {"type": "string"}
+    },
+    "required": ["strategic_focus", "academic_blocks", "skill_block", "fitness_block", "financial_block", "reflection_prompt", "email_status", "calendar_events", "summary"],
+    "additionalProperties": false
+  }
+}

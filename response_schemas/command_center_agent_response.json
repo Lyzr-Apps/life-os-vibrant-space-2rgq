@@ -1,0 +1,62 @@
+{
+  "agent_name": "Command Center Agent",
+  "agent_id": "69a57eec4afb5731cf5c7073",
+  "description": "Handles all on-demand interactions \u2014 assignment intake and deadline tracking, internship pipeline updates, idea vault categorization, prioritization queries, and general questions referencing the OS document.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "message": "string",
+    "category": "string",
+    "items": [
+      {
+        "type": "string",
+        "title": "string",
+        "subject": "string",
+        "deadline": "string",
+        "estimated_time": "string",
+        "priority": "string",
+        "status": "string",
+        "description": "string",
+        "category": "string",
+        "date_logged": "string",
+        "distribution": [
+          {
+            "day": "string",
+            "task": "string",
+            "duration": "string"
+          }
+        ]
+      }
+    ],
+    "action_taken": "string",
+    "reference_notes": "string"
+  },
+  "example_response": {
+    "message": "sample string",
+    "category": "sample string",
+    "items": [
+      {
+        "type": "sample string",
+        "title": "sample string",
+        "subject": "sample string",
+        "deadline": "sample string",
+        "estimated_time": "sample string",
+        "priority": "sample string",
+        "status": "sample string",
+        "description": "sample string",
+        "category": "sample string",
+        "date_logged": "sample string",
+        "distribution": [
+          {
+            "day": "sample string",
+            "task": "sample string",
+            "duration": "sample string"
+          }
+        ]
+      }
+    ],
+    "action_taken": "sample string",
+    "reference_notes": "sample string"
+  }
+}

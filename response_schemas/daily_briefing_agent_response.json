@@ -1,0 +1,90 @@
+{
+  "agent_name": "Daily Briefing Agent",
+  "agent_id": "69a57f084d5ec7939f23f781",
+  "description": "Generates the structured daily execution plan by reading the OS document KB, pulling Google Calendar events, reviewing assignment/internship state, and producing the formatted morning briefing email via Gmail.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "strategic_focus": [
+      "string"
+    ],
+    "academic_blocks": [
+      {
+        "subject": "string",
+        "time": "string",
+        "task": "string",
+        "duration": "string"
+      }
+    ],
+    "skill_block": {
+      "focus": "string",
+      "time": "string",
+      "tasks": [
+        "string"
+      ]
+    },
+    "fitness_block": {
+      "activity": "string",
+      "time": "string",
+      "details": "string"
+    },
+    "financial_block": {
+      "focus": "string",
+      "time": "string",
+      "tasks": [
+        "string"
+      ]
+    },
+    "reflection_prompt": "string",
+    "email_status": "string",
+    "calendar_events": [
+      {
+        "title": "string",
+        "time": "string"
+      }
+    ],
+    "summary": "string"
+  },
+  "example_response": {
+    "strategic_focus": [
+      "sample string"
+    ],
+    "academic_blocks": [
+      {
+        "subject": "sample string",
+        "time": "sample string",
+        "task": "sample string",
+        "duration": "sample string"
+      }
+    ],
+    "skill_block": {
+      "focus": "sample string",
+      "time": "sample string",
+      "tasks": [
+        "sample string"
+      ]
+    },
+    "fitness_block": {
+      "activity": "sample string",
+      "time": "sample string",
+      "details": "sample string"
+    },
+    "financial_block": {
+      "focus": "sample string",
+      "time": "sample string",
+      "tasks": [
+        "sample string"
+      ]
+    },
+    "reflection_prompt": "sample string",
+    "email_status": "sample string",
+    "calendar_events": [
+      {
+        "title": "sample string",
+        "time": "sample string"
+      }
+    ],
+    "summary": "sample string"
+  }
+}

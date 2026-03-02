@@ -1,0 +1,31 @@
+{
+  "agents": {
+    "daily_briefing": {
+      "agent_id": "69a57f084d5ec7939f23f781",
+      "name": "Daily Briefing Agent"
+    },
+    "command_center": {
+      "agent_id": "69a57eec4afb5731cf5c7073",
+      "name": "Command Center Agent"
+    },
+    "evening_review": {
+      "agent_id": "69a57eec690e6e7bd74bda0e",
+      "name": "Evening Review Agent"
+    },
+    "weekly_review": {
+      "agent_id": "69a57eed690e6e7bd74bda10",
+      "name": "Weekly Review Agent"
+    }
+  },
+  "knowledge_base": {
+    "rag_id": "69a57e9cf572c99c0ffc136f",
+    "name": "Life OS Knowledge Base"
+  },
+  "schedule": {
+    "schedule_id": "69a57f1125d4d77f73300f0b",
+    "agent_id": "69a57f084d5ec7939f23f781",
+    "cron": "0 6 * * *",
+    "timezone": "Asia/Kolkata",
+    "is_active": false
+  }
+}
