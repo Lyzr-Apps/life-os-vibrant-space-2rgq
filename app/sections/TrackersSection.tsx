@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { FiBookOpen, FiStar, FiList } from 'react-icons/fi'
+import { FiBookOpen, FiStar, FiList, FiExternalLink } from 'react-icons/fi'
 
 interface TrackerItem {
   type?: string
@@ -18,6 +18,7 @@ interface TrackerItem {
   description?: string
   category?: string
   date_logged?: string
+  doc_link?: string
   distribution?: { day: string; task: string; duration: string }[]
 }
 
@@ -47,9 +48,13 @@ const SAMPLE_ASSIGNMENTS: TrackerItem[] = [
 ]
 
 const SAMPLE_IDEAS: TrackerItem[] = [
-  { type: 'idea', title: 'Habit Tracking Mobile App', category: 'Project', description: 'Build a minimalist habit tracker with streaks and social accountability', date_logged: '2026-02-28' },
-  { type: 'idea', title: 'AI-Powered Study Planner', category: 'Project', description: 'ML model that optimizes study schedule based on performance data', date_logged: '2026-02-25' },
-  { type: 'idea', title: 'Campus Meal Delivery Service', category: 'Business', description: 'Peer-to-peer meal sharing platform for college students', date_logged: '2026-02-20' },
+  { type: 'idea', title: 'Habit Tracking Mobile App', category: 'idea', description: 'Build a minimalist habit tracker with streaks and social accountability', date_logged: '2026-02-28', doc_link: 'https://docs.google.com/document/d/example1' },
+  { type: 'idea', title: 'AI-Powered Study Planner', category: 'idea', description: 'ML model that optimizes study schedule based on performance data', date_logged: '2026-02-25' },
+  { type: 'idea', title: 'Campus Meal Delivery Service', category: 'idea', description: 'Peer-to-peer meal sharing platform for college students', date_logged: '2026-02-20' },
+  { type: 'idea', title: 'Spaced Repetition Insights', category: 'learning', description: 'Research on how spaced repetition can improve long-term retention for STEM subjects', date_logged: '2026-02-27', doc_link: 'https://docs.google.com/document/d/example2' },
+  { type: 'idea', title: 'Active Recall vs Re-reading', category: 'learning', description: 'Notes on the effectiveness of active recall strategies from cognitive science papers', date_logged: '2026-02-22' },
+  { type: 'idea', title: 'Transformer Architecture Deep Dive', category: 'research', description: 'Detailed analysis of attention mechanisms and their applications beyond NLP', date_logged: '2026-02-26', doc_link: 'https://docs.google.com/document/d/example3' },
+  { type: 'idea', title: 'Quantum Computing Basics', category: 'research', description: 'Overview of qubits, superposition, and potential applications in optimization', date_logged: '2026-02-18' },
 ]
 
 const SAMPLE_INTERNSHIPS: TrackerItem[] = [
@@ -64,7 +69,7 @@ export default function TrackersSection(props: TrackersSectionProps) {
     ? SAMPLE_ASSIGNMENTS
     : items.filter(i => (i?.type ?? '').toLowerCase() === 'assignment')
 
-  const ideas = useSampleData
+  const allVaultItems = useSampleData
     ? SAMPLE_IDEAS
     : items.filter(i => (i?.type ?? '').toLowerCase() === 'idea')
 
@@ -72,12 +77,44 @@ export default function TrackersSection(props: TrackersSectionProps) {
     ? SAMPLE_INTERNSHIPS
     : items.filter(i => (i?.type ?? '').toLowerCase() === 'internship')
 
-  const ideaGroups: Record<string, TrackerItem[]> = {}
-  ideas.forEach(idea => {
-    const cat = idea?.category ?? 'Uncategorized'
-    if (!ideaGroups[cat]) ideaGroups[cat] = []
-    ideaGroups[cat].push(idea)
+  const learnings = allVaultItems.filter(i => (i?.category ?? '').toLowerCase() === 'learning')
+  const research = allVaultItems.filter(i => (i?.category ?? '').toLowerCase() === 'research')
+  const ideas = allVaultItems.filter(i => {
+    const cat = (i?.category ?? '').toLowerCase()
+    return cat !== 'learning' && cat !== 'research'
   })
+
+  function renderVaultItem(item: TrackerItem, idx: number) {
+    return (
+      <Card key={idx} className="bg-secondary/30 border border-border/20">
+        <CardContent className="p-4 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <h4 className="font-medium text-sm">{item?.title ?? ''}</h4>
+            {item?.category && <Badge variant="outline" className="text-xs">{item.category}</Badge>}
+          </div>
+          {item?.description && <p className="text-sm text-muted-foreground">{item.description}</p>}
+          {item?.doc_link && (
+            <a href={item.doc_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline mt-1">
+              <FiExternalLink className="w-3 h-3" /> Open in Google Docs
+            </a>
+          )}
+          {item?.date_logged && <p className="text-[10px] text-muted-foreground">Logged: {item.date_logged}</p>}
+        </CardContent>
+      </Card>
+    )
+  }
+
+  function renderVaultSection(title: string, sectionItems: TrackerItem[]) {
+    if (sectionItems.length === 0) return null
+    return (
+      <div>
+        <h4 className="text-sm font-medium text-muted-foreground mb-2">{title}</h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {sectionItems.map((item, i) => renderVaultItem(item, i))}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <ScrollArea className="h-[calc(100vh-64px)]">
@@ -86,7 +123,7 @@ export default function TrackersSection(props: TrackersSectionProps) {
           <TabsList className="mb-4">
             <TabsTrigger value="assignments" className="gap-1.5"><FiBookOpen className="w-3.5 h-3.5" /> Assignments</TabsTrigger>
             <TabsTrigger value="internships" className="gap-1.5"><FiStar className="w-3.5 h-3.5" /> Internships</TabsTrigger>
-            <TabsTrigger value="ideas" className="gap-1.5"><FiList className="w-3.5 h-3.5" /> Idea Vault</TabsTrigger>
+            <TabsTrigger value="vault" className="gap-1.5"><FiList className="w-3.5 h-3.5" /> Vault</TabsTrigger>
           </TabsList>
 
           {/* Assignments Tab */}
@@ -166,39 +203,28 @@ export default function TrackersSection(props: TrackersSectionProps) {
             </Card>
           </TabsContent>
 
-          {/* Ideas Tab */}
-          <TabsContent value="ideas">
+          {/* Vault Tab */}
+          <TabsContent value="vault">
             <Card className="bg-card shadow-sm border border-border/30">
               <CardHeader className="pb-3">
-                <CardTitle className="font-serif text-lg font-semibold tracking-[0.01em]">Idea Vault</CardTitle>
+                <CardTitle className="font-serif text-lg font-semibold tracking-[0.01em]">Vault</CardTitle>
               </CardHeader>
               <CardContent>
-                {ideas.length === 0 ? (
+                {allVaultItems.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground text-sm">
                     <FiList className="mx-auto mb-2 w-6 h-6 opacity-40" />
-                    <p>No ideas saved yet -- log one via Command Center.</p>
+                    <p>No items saved yet -- log one via Command Center.</p>
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    {Object.entries(ideaGroups).map(([category, groupIdeas]) => (
-                      <div key={category}>
-                        <h4 className="text-sm font-medium text-muted-foreground mb-2">{category}</h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {groupIdeas.map((idea, i) => (
-                            <Card key={i} className="bg-secondary/30 border border-border/20">
-                              <CardContent className="p-4 space-y-1.5">
-                                <div className="flex items-center justify-between">
-                                  <h4 className="font-medium text-sm">{idea?.title ?? ''}</h4>
-                                  <Badge variant="outline" className="text-xs">{idea?.category ?? ''}</Badge>
-                                </div>
-                                {idea?.description && <p className="text-sm text-muted-foreground">{idea.description}</p>}
-                                {idea?.date_logged && <p className="text-[10px] text-muted-foreground">Logged: {idea.date_logged}</p>}
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
+                    {renderVaultSection('Learnings', learnings)}
+                    {renderVaultSection('Research', research)}
+                    {renderVaultSection('Ideas', ideas)}
+                    {learnings.length === 0 && research.length === 0 && ideas.length === 0 && (
+                      <div className="text-center py-4 text-muted-foreground text-sm">
+                        <p>Items exist but have no recognized category. Categorize them as "learning", "research", or "idea".</p>
                       </div>
-                    ))}
+                    )}
                   </div>
                 )}
               </CardContent>

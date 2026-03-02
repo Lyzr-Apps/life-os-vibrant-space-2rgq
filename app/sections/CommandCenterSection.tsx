@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FiSend, FiChevronDown, FiChevronUp, FiMessageSquare } from 'react-icons/fi'
+import { FiSend, FiChevronDown, FiChevronUp, FiMessageSquare, FiExternalLink } from 'react-icons/fi'
 
 interface CommandItem {
   type?: string
@@ -20,6 +20,7 @@ interface CommandItem {
   description?: string
   category?: string
   date_logged?: string
+  doc_link?: string
   distribution?: { day: string; task: string; duration: string }[]
 }
 
@@ -152,6 +153,11 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
                             {item?.description && <p className="text-sm mt-1">{item.description}</p>}
                             {item?.category && <p className="text-xs text-muted-foreground">Category: {item.category}</p>}
                             {item?.date_logged && <p className="text-xs text-muted-foreground">Logged: {item.date_logged}</p>}
+                            {item?.doc_link && (
+                              <a href={item.doc_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline mt-1">
+                                <FiExternalLink className="w-3 h-3" /> View in Google Docs
+                              </a>
+                            )}
                             {Array.isArray(item?.distribution) && item.distribution.length > 0 && (
                               <div className="mt-2">
                                 <p className="text-xs font-medium mb-1">Distribution Plan:</p>

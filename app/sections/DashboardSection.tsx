@@ -12,13 +12,13 @@ import { FiTarget, FiActivity, FiChevronDown, FiChevronUp, FiCheck, FiX, FiCalen
 
 interface DailyBriefingData {
   strategic_focus?: string[]
-  academic_blocks?: { subject: string; time: string; task: string; duration: string }[]
-  skill_block?: { focus: string; time: string; tasks: string[] }
-  fitness_block?: { activity: string; time: string; details: string }
-  financial_block?: { focus: string; time: string; tasks: string[] }
+  academic_blocks?: { subject: string; time: string; task: string; duration: string; calendar_event_created?: boolean }[]
+  skill_block?: { focus: string; time: string; tasks: string[]; calendar_event_created?: boolean }
+  fitness_block?: { activity: string; time: string; details: string; calendar_event_created?: boolean }
+  financial_block?: { focus: string; time: string; tasks: string[]; calendar_event_created?: boolean }
   reflection_prompt?: string
   email_status?: string
-  calendar_events?: { title: string; time: string }[]
+  calendar_events?: { title: string; time: string; source?: string }[]
   summary?: string
 }
 
@@ -63,18 +63,19 @@ interface DashboardSectionProps {
   useSampleData: boolean
 }
 
-const NON_NEGOTIABLES = [
-  { key: 'sleep', label: 'Sleep (10:30pm-6am)' },
-  { key: 'exercise', label: 'Exercise' },
-  { key: 'water', label: 'Water (3L)' },
-  { key: 'steps', label: 'Steps (8000+)' },
-  { key: 'clean_food', label: 'Clean Food' },
-  { key: 'reading', label: 'Reading (30min)' },
-  { key: 'meditation', label: 'Meditation (10min)' },
-  { key: 'school_review', label: 'School Review' },
-  { key: 'lesson_priming', label: 'Lesson Priming' },
-  { key: 'assignments', label: 'Assignments' },
-  { key: 'basketball', label: 'Basketball Practice' },
+const DAILY_NON_NEGOTIABLES = [
+  { key: 'daily_sleep', label: 'Sleep (10:30pm-6am)' },
+  { key: 'daily_exercise', label: 'Exercise' },
+  { key: 'daily_water', label: 'Water (3L)' },
+  { key: 'daily_reading', label: 'Reading (30min)' },
+  { key: 'daily_meditation', label: 'Meditation (10min)' },
+  { key: 'daily_school_review', label: 'School Review' },
+  { key: 'daily_assignments', label: 'Assignments' },
+]
+
+const WEEKLY_NON_NEGOTIABLES = [
+  { key: 'weekly_lesson_priming', label: 'Lesson Priming' },
+  { key: 'weekly_clean_meal_prep', label: 'Clean Meal Prep' },
 ]
 
 function renderMarkdown(text: string) {
@@ -99,7 +100,8 @@ export default function DashboardSection(props: DashboardSectionProps) {
   const [eveningExpanded, setEveningExpanded] = useState(false)
   const [weeklyExpanded, setWeeklyExpanded] = useState(false)
 
-  const completedCount = Object.values(checklist).filter(Boolean).length
+  const dailyCompleted = DAILY_NON_NEGOTIABLES.filter(item => checklist[item.key]).length
+  const weeklyCompleted = WEEKLY_NON_NEGOTIABLES.filter(item => checklist[item.key]).length
   const data = briefingData
 
   return (
@@ -148,10 +150,16 @@ export default function DashboardSection(props: DashboardSectionProps) {
                         <h4 className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-1.5"><FiBookOpen className="w-3.5 h-3.5" /> Academic Blocks</h4>
                         <div className="overflow-x-auto">
                           <table className="w-full text-sm">
-                            <thead><tr className="border-b border-border/50"><th className="text-left py-1.5 pr-3 font-medium">Subject</th><th className="text-left py-1.5 pr-3 font-medium">Time</th><th className="text-left py-1.5 pr-3 font-medium">Task</th><th className="text-left py-1.5 font-medium">Duration</th></tr></thead>
+                            <thead><tr className="border-b border-border/50"><th className="text-left py-1.5 pr-3 font-medium">Subject</th><th className="text-left py-1.5 pr-3 font-medium">Time</th><th className="text-left py-1.5 pr-3 font-medium">Task</th><th className="text-left py-1.5 pr-3 font-medium">Duration</th><th className="text-left py-1.5 font-medium">Cal</th></tr></thead>
                             <tbody>
                               {data.academic_blocks.map((b, i) => (
-                                <tr key={i} className="border-b border-border/20"><td className="py-1.5 pr-3">{b?.subject ?? ''}</td><td className="py-1.5 pr-3 text-muted-foreground">{b?.time ?? ''}</td><td className="py-1.5 pr-3">{b?.task ?? ''}</td><td className="py-1.5 text-muted-foreground">{b?.duration ?? ''}</td></tr>
+                                <tr key={i} className="border-b border-border/20">
+                                  <td className="py-1.5 pr-3">{b?.subject ?? ''}</td>
+                                  <td className="py-1.5 pr-3 text-muted-foreground">{b?.time ?? ''}</td>
+                                  <td className="py-1.5 pr-3">{b?.task ?? ''}</td>
+                                  <td className="py-1.5 pr-3 text-muted-foreground">{b?.duration ?? ''}</td>
+                                  <td className="py-1.5">{b?.calendar_event_created && <span className="inline-flex items-center gap-0.5 text-green-600"><FiCalendar className="w-3 h-3" /><FiCheck className="w-3 h-3" /></span>}</td>
+                                </tr>
                               ))}
                             </tbody>
                           </table>
@@ -163,7 +171,10 @@ export default function DashboardSection(props: DashboardSectionProps) {
                       <div>
                         <h4 className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-1.5"><FiTrendingUp className="w-3.5 h-3.5" /> Skill Development</h4>
                         <div className="bg-secondary/50 rounded-md p-3">
-                          <p className="text-sm font-medium">{data.skill_block.focus ?? ''} <span className="text-muted-foreground font-normal">at {data.skill_block.time ?? ''}</span></p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium">{data.skill_block.focus ?? ''} <span className="text-muted-foreground font-normal">at {data.skill_block.time ?? ''}</span></p>
+                            {data.skill_block.calendar_event_created && <span className="inline-flex items-center gap-0.5 text-green-600"><FiCalendar className="w-3 h-3" /><FiCheck className="w-3 h-3" /></span>}
+                          </div>
                           {Array.isArray(data.skill_block.tasks) && <ul className="mt-2 space-y-1">{data.skill_block.tasks.map((t, i) => <li key={i} className="text-sm ml-4 list-disc">{t}</li>)}</ul>}
                         </div>
                       </div>
@@ -173,7 +184,10 @@ export default function DashboardSection(props: DashboardSectionProps) {
                       <div>
                         <h4 className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-1.5"><FiActivity className="w-3.5 h-3.5" /> Fitness</h4>
                         <div className="bg-secondary/50 rounded-md p-3">
-                          <p className="text-sm font-medium">{data.fitness_block.activity ?? ''} <span className="text-muted-foreground font-normal">at {data.fitness_block.time ?? ''}</span></p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium">{data.fitness_block.activity ?? ''} <span className="text-muted-foreground font-normal">at {data.fitness_block.time ?? ''}</span></p>
+                            {data.fitness_block.calendar_event_created && <span className="inline-flex items-center gap-0.5 text-green-600"><FiCalendar className="w-3 h-3" /><FiCheck className="w-3 h-3" /></span>}
+                          </div>
                           <p className="text-sm text-muted-foreground mt-1">{data.fitness_block.details ?? ''}</p>
                         </div>
                       </div>
@@ -183,7 +197,10 @@ export default function DashboardSection(props: DashboardSectionProps) {
                       <div>
                         <h4 className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-1.5"><FiTrendingUp className="w-3.5 h-3.5" /> Financial</h4>
                         <div className="bg-secondary/50 rounded-md p-3">
-                          <p className="text-sm font-medium">{data.financial_block.focus ?? ''} <span className="text-muted-foreground font-normal">at {data.financial_block.time ?? ''}</span></p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium">{data.financial_block.focus ?? ''} <span className="text-muted-foreground font-normal">at {data.financial_block.time ?? ''}</span></p>
+                            {data.financial_block.calendar_event_created && <span className="inline-flex items-center gap-0.5 text-green-600"><FiCalendar className="w-3 h-3" /><FiCheck className="w-3 h-3" /></span>}
+                          </div>
                           {Array.isArray(data.financial_block.tasks) && <ul className="mt-2 space-y-1">{data.financial_block.tasks.map((t, i) => <li key={i} className="text-sm ml-4 list-disc">{t}</li>)}</ul>}
                         </div>
                       </div>
@@ -195,7 +212,11 @@ export default function DashboardSection(props: DashboardSectionProps) {
                         <div className="space-y-1.5">
                           {data.calendar_events.map((ev, i) => (
                             <div key={i} className="flex items-center justify-between bg-secondary/50 rounded-md px-3 py-2">
-                              <span className="text-sm">{ev?.title ?? ''}</span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm">{ev?.title ?? ''}</span>
+                                {ev?.source === 'created' && <Badge className="bg-accent text-accent-foreground text-[10px] px-1.5 py-0">New</Badge>}
+                                {ev?.source === 'existing' && <Badge variant="outline" className="text-[10px] px-1.5 py-0 text-muted-foreground">Existing</Badge>}
+                              </div>
                               <span className="text-xs text-muted-foreground">{ev?.time ?? ''}</span>
                             </div>
                           ))}
@@ -283,7 +304,6 @@ export default function DashboardSection(props: DashboardSectionProps) {
                         <Badge className="bg-accent text-accent-foreground text-lg px-3 py-1">Score: {weeklyData.overall_score ?? 0}/10</Badge>
                         <span className="text-sm text-muted-foreground">Week of {weeklyData.week_of ?? ''}</span>
                       </div>
-                      {/* Academic Progress */}
                       {weeklyData.academic_progress && (
                         <div>
                           <h4 className="text-sm font-medium mb-2">Academic Progress</h4>
@@ -295,19 +315,15 @@ export default function DashboardSection(props: DashboardSectionProps) {
                           )}
                         </div>
                       )}
-                      {/* Skill Roadmap */}
                       {Array.isArray(weeklyData.skill_roadmap?.areas) && weeklyData.skill_roadmap.areas.length > 0 && (
                         <div><h4 className="text-sm font-medium mb-2">Skill Roadmap</h4><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b border-border/50"><th className="text-left py-1 pr-2 font-medium">Skill</th><th className="text-left py-1 pr-2 font-medium">Progress</th><th className="text-left py-1 pr-2 font-medium">Target</th><th className="text-left py-1 font-medium">Status</th></tr></thead><tbody>{weeklyData.skill_roadmap.areas.map((a, i) => <tr key={i} className="border-b border-border/20"><td className="py-1 pr-2">{a?.skill ?? ''}</td><td className="py-1 pr-2">{a?.progress ?? ''}</td><td className="py-1 pr-2">{a?.target ?? ''}</td><td className="py-1"><Badge variant="secondary" className="text-xs">{a?.status ?? ''}</Badge></td></tr>)}</tbody></table></div></div>
                       )}
-                      {/* Internship Pipeline */}
                       {weeklyData.internship_pipeline && (
                         <div><h4 className="text-sm font-medium mb-2">Internship Pipeline</h4><div className="flex gap-4 mb-2"><span className="text-sm">Sent: <strong>{weeklyData.internship_pipeline.total_sent ?? 0}</strong></span><span className="text-sm">Responses: <strong>{weeklyData.internship_pipeline.responses ?? 0}</strong></span></div>{Array.isArray(weeklyData.internship_pipeline.applications) && weeklyData.internship_pipeline.applications.map((a, i) => <div key={i} className="bg-secondary/50 rounded-md p-2 mb-1 text-sm flex items-center justify-between"><span><strong>{a?.company ?? ''}</strong> - {a?.role ?? ''}</span><Badge variant="outline" className="text-xs">{a?.status ?? ''}</Badge></div>)}</div>
                       )}
-                      {/* Habit Consistency */}
                       {weeklyData.habit_consistency && (
                         <div><h4 className="text-sm font-medium mb-2">Habit Consistency ({weeklyData.habit_consistency.overall_percentage ?? 0}%)</h4>{Array.isArray(weeklyData.habit_consistency.habits) && weeklyData.habit_consistency.habits.map((h, i) => <div key={i} className="flex items-center justify-between text-sm py-0.5"><span>{h?.habit ?? ''}</span><span className="text-muted-foreground">{h?.days_completed ?? 0}/{h?.total_days ?? 7} ({h?.percentage ?? 0}%)</span></div>)}</div>
                       )}
-                      {/* Fitness */}
                       {weeklyData.fitness_adherence && (
                         <div><h4 className="text-sm font-medium mb-2">Fitness</h4><div className="grid grid-cols-3 gap-2 text-sm"><div className="bg-secondary/50 rounded-md p-2 text-center"><p className="text-lg font-semibold">{weeklyData.fitness_adherence.basketball_sessions ?? 0}</p><p className="text-xs text-muted-foreground">Basketball</p></div><div className="bg-secondary/50 rounded-md p-2 text-center"><p className="text-lg font-semibold">{weeklyData.fitness_adherence.exercise_sessions ?? 0}</p><p className="text-xs text-muted-foreground">Exercise</p></div><div className="bg-secondary/50 rounded-md p-2 text-center"><p className="text-lg font-semibold">{weeklyData.fitness_adherence.avg_daily_steps ?? 0}</p><p className="text-xs text-muted-foreground">Avg Steps</p></div></div><p className="text-sm text-muted-foreground mt-1">{weeklyData.fitness_adherence.summary ?? ''}</p></div>
                       )}
@@ -322,17 +338,37 @@ export default function DashboardSection(props: DashboardSectionProps) {
 
           {/* Right Column - 40% */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Non-Negotiables */}
+            {/* Daily Non-Negotiables */}
             <Card className="bg-card shadow-sm border border-border/30">
               <CardHeader className="pb-3">
                 <CardTitle className="font-serif text-lg font-semibold tracking-[0.01em] flex items-center justify-between">
-                  Non-Negotiables
-                  <Badge className="bg-accent text-accent-foreground">{completedCount}/11</Badge>
+                  Daily Non-Negotiables
+                  <Badge className="bg-accent text-accent-foreground">{dailyCompleted}/7 Daily</Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2.5">
-                  {NON_NEGOTIABLES.map((item) => (
+                  {DAILY_NON_NEGOTIABLES.map((item) => (
+                    <div key={item.key} className="flex items-center justify-between">
+                      <span className="text-sm">{item.label}</span>
+                      <Switch checked={checklist[item.key] ?? false} onCheckedChange={(v) => onChecklistChange(item.key, v)} />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Weekly Non-Negotiables */}
+            <Card className="bg-card shadow-sm border border-border/30">
+              <CardHeader className="pb-3">
+                <CardTitle className="font-serif text-lg font-semibold tracking-[0.01em] flex items-center justify-between">
+                  Weekly Non-Negotiables
+                  <Badge className="bg-accent text-accent-foreground">{weeklyCompleted}/2 Weekly</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2.5">
+                  {WEEKLY_NON_NEGOTIABLES.map((item) => (
                     <div key={item.key} className="flex items-center justify-between">
                       <span className="text-sm">{item.label}</span>
                       <Switch checked={checklist[item.key] ?? false} onCheckedChange={(v) => onChecklistChange(item.key, v)} />
@@ -350,12 +386,12 @@ export default function DashboardSection(props: DashboardSectionProps) {
               <CardContent>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-secondary/50 rounded-md p-3 text-center">
-                    <p className="text-2xl font-semibold text-primary">{completedCount}</p>
-                    <p className="text-xs text-muted-foreground">Today's Habits</p>
+                    <p className="text-2xl font-semibold text-primary">{dailyCompleted}/7</p>
+                    <p className="text-xs text-muted-foreground">Daily</p>
                   </div>
                   <div className="bg-secondary/50 rounded-md p-3 text-center">
-                    <p className="text-2xl font-semibold text-accent">{Math.round((completedCount / 11) * 100)}%</p>
-                    <p className="text-xs text-muted-foreground">Consistency</p>
+                    <p className="text-2xl font-semibold text-accent">{weeklyCompleted}/2</p>
+                    <p className="text-xs text-muted-foreground">Weekly</p>
                   </div>
                 </div>
               </CardContent>

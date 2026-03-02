@@ -5,7 +5,7 @@ import { callAIAgent } from '@/lib/aiAgent'
 import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
 import { FiHome, FiMessageSquare, FiList, FiSettings } from 'react-icons/fi'
-import { format } from 'date-fns'
+import { format, getISOWeek } from 'date-fns'
 
 import DashboardSection from './sections/DashboardSection'
 import CommandCenterSection from './sections/CommandCenterSection'
@@ -47,38 +47,42 @@ function parseAgentResponse(result: any) {
 const SAMPLE_BRIEFING = {
   strategic_focus: ['Complete Math Problem Set', 'Prepare Physics Lab', 'Skill Development: Python'],
   academic_blocks: [
-    { subject: 'Mathematics', time: '8:00 AM', task: 'Linear Algebra Problem Set 4', duration: '90 min' },
-    { subject: 'Physics', time: '10:00 AM', task: 'Review Pendulum Experiment Notes', duration: '60 min' },
-    { subject: 'English', time: '2:00 PM', task: 'Essay Revision', duration: '45 min' },
+    { subject: 'Mathematics', time: '8:00 AM', task: 'Linear Algebra Problem Set 4', duration: '90 min', calendar_event_created: true },
+    { subject: 'Physics', time: '10:00 AM', task: 'Review Pendulum Experiment Notes', duration: '60 min', calendar_event_created: true },
+    { subject: 'English', time: '2:00 PM', task: 'Essay Revision', duration: '45 min', calendar_event_created: true },
   ],
-  skill_block: { focus: 'Python Data Structures', time: '4:00 PM', tasks: ['Complete linked list exercises', 'Review hash map implementations', 'Practice 2 LeetCode problems'] },
-  fitness_block: { activity: 'Basketball Practice', time: '6:00 PM', details: 'Court 2, focus on three-point shooting drills' },
-  financial_block: { focus: 'Budget Review', time: '8:00 PM', tasks: ['Review weekly spending', 'Update savings tracker'] },
+  skill_block: { focus: 'Python Data Structures', time: '4:00 PM', tasks: ['Complete linked list exercises', 'Review hash map implementations', 'Practice 2 LeetCode problems'], calendar_event_created: true },
+  fitness_block: { activity: 'Basketball Practice', time: '6:00 PM', details: 'Court 2, focus on three-point shooting drills', calendar_event_created: true },
+  financial_block: { focus: 'Budget Review', time: '8:00 PM', tasks: ['Review weekly spending', 'Update savings tracker'], calendar_event_created: true },
   reflection_prompt: 'What is one thing you learned today that changed your perspective?',
   email_status: 'Sent successfully',
   calendar_events: [
-    { title: 'Math Study Group', time: '9:30 AM' },
-    { title: 'Career Counseling', time: '1:00 PM' },
-    { title: 'Team Meeting', time: '5:00 PM' },
+    { title: 'Math Study Group', time: '9:30 AM', source: 'existing' },
+    { title: 'Career Counseling', time: '1:00 PM', source: 'existing' },
+    { title: 'Team Meeting', time: '5:00 PM', source: 'existing' },
+    { title: 'Linear Algebra Block', time: '8:00 AM', source: 'created' },
+    { title: 'Physics Review Block', time: '10:00 AM', source: 'created' },
   ],
   summary: 'Focused day with 3 academic blocks, skill development in Python, and basketball practice. Stay consistent with your non-negotiables.',
 }
 
 const SAMPLE_EVENING = {
   date: '2026-03-02',
-  completion_percentage: 82,
+  completion_percentage: 85,
   non_negotiables: [
     { habit: 'Sleep (10:30pm-6am)', status: 'Completed', notes: 'On time' },
     { habit: 'Exercise', status: 'Completed', notes: '30 min jog' },
     { habit: 'Water (3L)', status: 'Completed', notes: '3.2L' },
-    { habit: 'Steps (8000+)', status: 'Missed', notes: '6200 steps' },
     { habit: 'Reading (30min)', status: 'Completed', notes: 'Atomic Habits Ch.5' },
+    { habit: 'Meditation (10min)', status: 'Completed', notes: 'Morning session' },
+    { habit: 'School Review', status: 'Completed', notes: 'Reviewed all notes' },
+    { habit: 'Assignments', status: 'Missed', notes: 'Partially done' },
   ],
   tasks_completed: ['Math Problem Set 4', 'Physics Lab Review', 'Python Exercises'],
   tasks_missed: ['Essay Revision'],
-  adjustment_notes: ['Move essay revision to morning slot tomorrow', 'Increase step count by taking walking breaks'],
-  tomorrow_priorities: ['Complete essay revision first thing', 'Prepare for career counseling follow-up', 'Basketball team strategy session'],
-  summary: 'Solid day overall at 82% completion. Main gap was the essay revision and step count.',
+  adjustment_notes: ['Move essay revision to morning slot tomorrow', 'Complete remaining assignments early'],
+  tomorrow_priorities: ['Complete essay revision first thing', 'Prepare for career counseling follow-up', 'Finish assignment backlog'],
+  summary: 'Solid day overall at 85% completion. Main gap was the essay revision and incomplete assignments.',
 }
 
 class ErrorBoundary extends React.Component<
@@ -141,7 +145,37 @@ export default function Page() {
 
   useEffect(() => {
     setCurrentDate(format(new Date(), 'EEEE, MMMM do, yyyy'))
-    try { const s = localStorage.getItem('lifeos_checklist'); if (s) setChecklist(JSON.parse(s)) } catch {}
+    try {
+      const s = localStorage.getItem('lifeos_checklist')
+      let loaded: Record<string, boolean> = s ? JSON.parse(s) : {}
+
+      // Daily reset: clear daily_ keys if date changed
+      const today = new Date().toISOString().split('T')[0]
+      const storedDailyDate = localStorage.getItem('lifeos_checklist_daily_date')
+      if (storedDailyDate !== today) {
+        const cleared: Record<string, boolean> = {}
+        Object.entries(loaded).forEach(([k, v]) => {
+          if (!k.startsWith('daily_')) cleared[k] = v
+        })
+        loaded = cleared
+        localStorage.setItem('lifeos_checklist_daily_date', today)
+      }
+
+      // Weekly reset: clear weekly_ keys if week changed
+      const currentWeek = getISOWeek(new Date())
+      const storedWeek = localStorage.getItem('lifeos_checklist_weekly_week')
+      if (storedWeek !== String(currentWeek)) {
+        const cleared: Record<string, boolean> = {}
+        Object.entries(loaded).forEach(([k, v]) => {
+          if (!k.startsWith('weekly_')) cleared[k] = v
+        })
+        loaded = cleared
+        localStorage.setItem('lifeos_checklist_weekly_week', String(currentWeek))
+      }
+
+      setChecklist(loaded)
+      localStorage.setItem('lifeos_checklist', JSON.stringify(loaded))
+    } catch {}
     try { const s = localStorage.getItem('lifeos_trackers'); if (s) setTrackerItems(JSON.parse(s)) } catch {}
     try { const s = localStorage.getItem('lifeos_chat'); if (s) setChatMessages(JSON.parse(s)) } catch {}
   }, [])
@@ -162,7 +196,7 @@ export default function Page() {
     setBriefingLoading(true); setBriefingError(null); setActiveAgentId(DAILY_BRIEFING_AGENT)
     try {
       const todayStr = format(new Date(), 'yyyy-MM-dd')
-      const result = await callAIAgent(`Generate today's daily execution plan for ${todayStr}. Pull calendar events, review deadlines, and create the structured plan.`, DAILY_BRIEFING_AGENT)
+      const result = await callAIAgent(`Generate today's daily execution plan for ${todayStr}. Pull ALL existing calendar events for today. Review deadlines and create the structured plan. Create Google Calendar events for each new scheduled block, ensuring no conflicts with existing events. Show all existing events in the plan.`, DAILY_BRIEFING_AGENT)
       const parsed = parseAgentResponse(result)
       if (parsed) setBriefingData(parsed); else setBriefingError('Failed to parse briefing response')
     } catch { setBriefingError('Failed to generate briefing') }
@@ -213,7 +247,8 @@ export default function Page() {
     setChatLoading(false); setActiveAgentId(null)
   }, [])
 
-  const completedCount = Object.values(checklist).filter(Boolean).length
+  const dailyCompleted = Object.entries(checklist).filter(([k, v]) => k.startsWith('daily_') && v).length
+  const weeklyCompleted = Object.entries(checklist).filter(([k, v]) => k.startsWith('weekly_') && v).length
 
   const navItems = [
     { key: 'dashboard' as const, label: 'Dashboard', icon: FiHome },
@@ -258,7 +293,7 @@ export default function Page() {
           <header className="h-16 border-b border-border/30 bg-card px-6 flex items-center justify-between flex-shrink-0">
             <div className="flex items-center gap-4">
               <p className="text-sm text-muted-foreground">{currentDate}</p>
-              <Badge className="bg-accent text-accent-foreground">{completedCount}/11 Complete</Badge>
+              <Badge className="bg-accent text-accent-foreground">Daily: {dailyCompleted}/7 | Weekly: {weeklyCompleted}/2</Badge>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">Sample Data</span>

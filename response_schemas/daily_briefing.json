@@ -19,9 +19,10 @@
             "subject": {"type": "string"},
             "time": {"type": "string"},
             "task": {"type": "string"},
-            "duration": {"type": "string"}
+            "duration": {"type": "string"},
+            "calendar_event_created": {"type": "boolean"}
           },
-          "required": ["subject", "time", "task", "duration"],
+          "required": ["subject", "time", "task", "duration", "calendar_event_created"],
           "additionalProperties": false
         }
       },
@@ -30,9 +31,10 @@
         "properties": {
           "focus": {"type": "string"},
           "time": {"type": "string"},
-          "tasks": {"type": "array", "items": {"type": "string"}}
+          "tasks": {"type": "array", "items": {"type": "string"}},
+          "calendar_event_created": {"type": "boolean"}
         },
-        "required": ["focus", "time", "tasks"],
+        "required": ["focus", "time", "tasks", "calendar_event_created"],
         "additionalProperties": false
       },
       "fitness_block": {
@@ -40,9 +42,10 @@
         "properties": {
           "activity": {"type": "string"},
           "time": {"type": "string"},
-          "details": {"type": "string"}
+          "details": {"type": "string"},
+          "calendar_event_created": {"type": "boolean"}
         },
-        "required": ["activity", "time", "details"],
+        "required": ["activity", "time", "details", "calendar_event_created"],
         "additionalProperties": false
       },
       "financial_block": {
@@ -50,9 +53,10 @@
         "properties": {
           "focus": {"type": "string"},
           "time": {"type": "string"},
-          "tasks": {"type": "array", "items": {"type": "string"}}
+          "tasks": {"type": "array", "items": {"type": "string"}},
+          "calendar_event_created": {"type": "boolean"}
         },
-        "required": ["focus", "time", "tasks"],
+        "required": ["focus", "time", "tasks", "calendar_event_created"],
         "additionalProperties": false
       },
       "reflection_prompt": {"type": "string"},
@@ -63,9 +67,10 @@
           "type": "object",
           "properties": {
             "title": {"type": "string"},
-            "time": {"type": "string"}
+            "time": {"type": "string"},
+            "source": {"type": "string"}
           },
-          "required": ["title", "time"],
+          "required": ["title", "time", "source"],
           "additionalProperties": false
         }
       },
