@@ -157,6 +157,7 @@ export default function Page() {
   const [chatLoading, setChatLoading] = useState(false)
   const [chatError, setChatError] = useState<string | null>(null)
   const [trackerItems, setTrackerItems] = useState<any[]>([])
+  const [docCreating, setDocCreating] = useState(false)
 
   useEffect(() => {
     setCurrentDate(format(new Date(), 'EEEE, MMMM do, yyyy'))
@@ -295,6 +296,52 @@ export default function Page() {
     setChatLoading(false); setBriefingLoading(false); setActiveAgentId(null)
   }, [])
 
+  const handleCreateDoc = useCallback(async (title: string, content: string, category: string) => {
+    setDocCreating(true); setChatError(null); setActiveAgentId(COMMAND_CENTER_AGENT)
+    const timestamp = format(new Date(), 'HH:mm')
+    setChatMessages(prev => [...prev, { role: 'user', content: `[Create Doc] ${title}`, timestamp }])
+    try {
+      const prompt = `Create a Google Document with the following details:\nTitle: ${title}\nCategory: ${category}\nContent: ${content}\n\nUse the GOOGLEDOCS_CREATE_DOCUMENT tool to create this document. Return the document link in doc_link field. Log this as a "${category}" type entry in the vault.`
+      const result = await callAIAgent(prompt, COMMAND_CENTER_AGENT)
+      const parsed = parseAgentResponse(result)
+      const displayMessage = parsed?.message ?? 'Document created.'
+      setChatMessages(prev => [...prev, {
+        role: 'agent',
+        content: displayMessage,
+        data: parsed && typeof parsed === 'object' ? parsed : undefined,
+        timestamp: format(new Date(), 'HH:mm')
+      }])
+      if (parsed && Array.isArray(parsed?.items)) {
+        setTrackerItems(prev => {
+          const newItems = [...prev]
+          parsed.items.forEach((item: any) => { if (item?.title && !newItems.some((e: any) => e?.title === item.title)) newItems.push(item) })
+          return newItems
+        })
+      }
+    } catch {
+      setChatError('Failed to create document')
+      setChatMessages(prev => [...prev, { role: 'agent', content: 'Failed to create the Google Document. Please try again.', timestamp: format(new Date(), 'HH:mm') }])
+    }
+    setDocCreating(false); setActiveAgentId(null)
+  }, [])
+
+  const handleCreateDocForItem = useCallback(async (itemTitle: string) => {
+    setDocCreating(true); setActiveAgentId(COMMAND_CENTER_AGENT)
+    try {
+      const item = trackerItems.find((i: any) => i?.title === itemTitle)
+      const prompt = `Create a Google Document for an existing vault entry. Title: "${itemTitle}". Description: "${item?.description ?? itemTitle}". Category: "${item?.category ?? 'idea'}". Use the GOOGLEDOCS_CREATE_DOCUMENT tool and return the updated entry with the doc_link field populated.`
+      const result = await callAIAgent(prompt, COMMAND_CENTER_AGENT)
+      const parsed = parseAgentResponse(result)
+      if (parsed && Array.isArray(parsed?.items) && parsed.items.length > 0) {
+        const docLink = parsed.items[0]?.doc_link
+        if (docLink) {
+          setTrackerItems(prev => prev.map((i: any) => i?.title === itemTitle ? { ...i, doc_link: docLink } : i))
+        }
+      }
+    } catch { /* silent fail - item still exists */ }
+    setDocCreating(false); setActiveAgentId(null)
+  }, [trackerItems])
+
   const dailyCompleted = Object.entries(checklist).filter(([k, v]) => k.startsWith('daily_') && v).length
   const weeklyCompleted = Object.entries(checklist).filter(([k, v]) => k.startsWith('weekly_') && v).length
 
@@ -353,10 +400,10 @@ export default function Page() {
               <DashboardSection briefingData={useSampleData ? SAMPLE_BRIEFING : briefingData} briefingLoading={briefingLoading} briefingError={briefingError} onGenerateBriefing={handleGenerateBriefing} eveningData={useSampleData ? SAMPLE_EVENING : eveningData} eveningLoading={eveningLoading} eveningError={eveningError} onRunEveningReview={handleEveningReview} weeklyData={weeklyData} weeklyLoading={weeklyLoading} weeklyError={weeklyError} onGenerateWeeklyReview={handleWeeklyReview} checklist={checklist} onChecklistChange={onChecklistChange} useSampleData={useSampleData} />
             )}
             {activePage === 'command' && (
-              <CommandCenterSection chatMessages={chatMessages} onSendMessage={handleSendMessage} onPlanMyDay={handlePlanMyDay} loading={chatLoading} planLoading={briefingLoading} error={chatError} useSampleData={useSampleData} />
+              <CommandCenterSection chatMessages={chatMessages} onSendMessage={handleSendMessage} onPlanMyDay={handlePlanMyDay} onCreateDoc={handleCreateDoc} loading={chatLoading} planLoading={briefingLoading} docCreating={docCreating} error={chatError} useSampleData={useSampleData} />
             )}
             {activePage === 'trackers' && (
-              <TrackersSection items={trackerItems} useSampleData={useSampleData} />
+              <TrackersSection items={trackerItems} useSampleData={useSampleData} onCreateDoc={handleCreateDoc} onCreateDocForItem={handleCreateDocForItem} docCreating={docCreating} />
             )}
             {activePage === 'settings' && (
               <SettingsSection useSampleData={useSampleData} />

@@ -2,10 +2,14 @@
 
 import React, { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { FiBookOpen, FiStar, FiList, FiExternalLink } from 'react-icons/fi'
+import { FiBookOpen, FiStar, FiList, FiExternalLink, FiFileText, FiPlus, FiFile } from 'react-icons/fi'
 
 interface TrackerItem {
   type?: string
@@ -25,6 +29,9 @@ interface TrackerItem {
 interface TrackersSectionProps {
   items: TrackerItem[]
   useSampleData: boolean
+  onCreateDoc: (title: string, content: string, category: string) => void
+  onCreateDocForItem: (itemTitle: string) => void
+  docCreating: boolean
 }
 
 function priorityBadge(priority?: string) {
@@ -63,7 +70,11 @@ const SAMPLE_INTERNSHIPS: TrackerItem[] = [
 ]
 
 export default function TrackersSection(props: TrackersSectionProps) {
-  const { items, useSampleData } = props
+  const { items, useSampleData, onCreateDoc, onCreateDocForItem, docCreating } = props
+  const [showNewDocForm, setShowNewDocForm] = useState(false)
+  const [newDocTitle, setNewDocTitle] = useState('')
+  const [newDocContent, setNewDocContent] = useState('')
+  const [newDocCategory, setNewDocCategory] = useState<'idea' | 'learning' | 'research'>('idea')
 
   const assignments = useSampleData
     ? SAMPLE_ASSIGNMENTS
@@ -84,6 +95,17 @@ export default function TrackersSection(props: TrackersSectionProps) {
     return cat !== 'learning' && cat !== 'research'
   })
 
+  // All items with doc links across all types
+  const allDocItems = (useSampleData ? [...SAMPLE_IDEAS, ...SAMPLE_ASSIGNMENTS, ...SAMPLE_INTERNSHIPS] : items).filter(i => i?.doc_link)
+
+  const handleNewDoc = () => {
+    if (!newDocTitle.trim() || docCreating) return
+    onCreateDoc(newDocTitle.trim(), newDocContent.trim() || newDocTitle.trim(), newDocCategory)
+    setNewDocTitle('')
+    setNewDocContent('')
+    setShowNewDocForm(false)
+  }
+
   function renderVaultItem(item: TrackerItem, idx: number) {
     return (
       <Card key={idx} className="bg-secondary/30 border border-border/20">
@@ -93,11 +115,25 @@ export default function TrackersSection(props: TrackersSectionProps) {
             {item?.category && <Badge variant="outline" className="text-xs">{item.category}</Badge>}
           </div>
           {item?.description && <p className="text-sm text-muted-foreground">{item.description}</p>}
-          {item?.doc_link && (
-            <a href={item.doc_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline mt-1">
-              <FiExternalLink className="w-3 h-3" /> Open in Google Docs
-            </a>
-          )}
+          <div className="flex items-center gap-2 mt-1.5">
+            {item?.doc_link ? (
+              <a href={item.doc_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-accent hover:underline bg-accent/10 px-2.5 py-1 rounded transition-colors hover:bg-accent/20">
+                <FiFileText className="w-3 h-3" /> Open in Google Docs
+              </a>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onCreateDocForItem(item?.title ?? '')}
+                disabled={docCreating || !item?.title}
+                className="h-7 text-xs gap-1.5 text-muted-foreground hover:text-accent"
+              >
+                <FiPlus className="w-3 h-3" />
+                <FiFileText className="w-3 h-3" />
+                {docCreating ? 'Creating...' : 'Create Doc'}
+              </Button>
+            )}
+          </div>
           {item?.date_logged && <p className="text-[10px] text-muted-foreground">Logged: {item.date_logged}</p>}
         </CardContent>
       </Card>
@@ -124,6 +160,7 @@ export default function TrackersSection(props: TrackersSectionProps) {
             <TabsTrigger value="assignments" className="gap-1.5"><FiBookOpen className="w-3.5 h-3.5" /> Assignments</TabsTrigger>
             <TabsTrigger value="internships" className="gap-1.5"><FiStar className="w-3.5 h-3.5" /> Internships</TabsTrigger>
             <TabsTrigger value="vault" className="gap-1.5"><FiList className="w-3.5 h-3.5" /> Vault</TabsTrigger>
+            <TabsTrigger value="docs" className="gap-1.5"><FiFileText className="w-3.5 h-3.5" /> Google Docs</TabsTrigger>
           </TabsList>
 
           {/* Assignments Tab */}
@@ -222,9 +259,124 @@ export default function TrackersSection(props: TrackersSectionProps) {
                     {renderVaultSection('Ideas', ideas)}
                     {learnings.length === 0 && research.length === 0 && ideas.length === 0 && (
                       <div className="text-center py-4 text-muted-foreground text-sm">
-                        <p>Items exist but have no recognized category. Categorize them as "learning", "research", or "idea".</p>
+                        <p>Items exist but have no recognized category. Categorize them as &quot;learning&quot;, &quot;research&quot;, or &quot;idea&quot;.</p>
                       </div>
                     )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Google Docs Tab */}
+          <TabsContent value="docs">
+            <Card className="bg-card shadow-sm border border-border/30">
+              <CardHeader className="pb-3 flex flex-row items-center justify-between">
+                <CardTitle className="font-serif text-lg font-semibold tracking-[0.01em] flex items-center gap-2">
+                  <FiFileText className="w-4 h-4" /> Google Docs
+                </CardTitle>
+                <Button
+                  variant={showNewDocForm ? 'secondary' : 'outline'}
+                  size="sm"
+                  onClick={() => setShowNewDocForm(!showNewDocForm)}
+                  disabled={docCreating}
+                  className="gap-1.5 text-xs"
+                >
+                  <FiPlus className="w-3.5 h-3.5" />
+                  New Document
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* New Document Form */}
+                {showNewDocForm && (
+                  <Card className="bg-secondary/30 border border-accent/20">
+                    <CardContent className="p-4 space-y-3">
+                      <h4 className="text-sm font-medium">Create New Google Document</h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Title</Label>
+                          <Input
+                            value={newDocTitle}
+                            onChange={(e) => setNewDocTitle(e.target.value)}
+                            placeholder="Document title..."
+                            className="h-9 text-sm mt-1"
+                            disabled={docCreating}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Category</Label>
+                          <div className="flex gap-2 mt-1.5">
+                            {(['idea', 'learning', 'research'] as const).map(cat => (
+                              <button
+                                key={cat}
+                                onClick={() => setNewDocCategory(cat)}
+                                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${newDocCategory === cat ? 'bg-accent text-accent-foreground' : 'bg-secondary text-muted-foreground hover:bg-secondary/80'}`}
+                              >
+                                {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-muted-foreground">Content</Label>
+                        <Textarea
+                          value={newDocContent}
+                          onChange={(e) => setNewDocContent(e.target.value)}
+                          placeholder="Write your document content here..."
+                          className="min-h-[80px] text-sm mt-1 resize-none"
+                          rows={4}
+                          disabled={docCreating}
+                        />
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setShowNewDocForm(false)} className="text-xs">Cancel</Button>
+                        <Button
+                          size="sm"
+                          onClick={handleNewDoc}
+                          disabled={!newDocTitle.trim() || docCreating}
+                          className="bg-accent text-accent-foreground hover:bg-accent/90 text-xs gap-1.5"
+                        >
+                          <FiFileText className="w-3 h-3" />
+                          {docCreating ? 'Creating...' : 'Create in Google Docs'}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Linked Documents List */}
+                {allDocItems.length === 0 && !showNewDocForm ? (
+                  <div className="text-center py-8 text-muted-foreground text-sm">
+                    <FiFileText className="mx-auto mb-2 w-8 h-8 opacity-40" />
+                    <p className="mb-2">No Google Documents linked yet.</p>
+                    <p className="text-xs opacity-70">Create a new document above, or log ideas/learnings/research via the Command Center to automatically create Google Docs.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {allDocItems.map((item, i) => (
+                      <a
+                        key={i}
+                        href={item.doc_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3 bg-secondary/30 border border-border/20 rounded-lg p-3.5 hover:bg-secondary/50 transition-colors group"
+                      >
+                        <div className="w-9 h-9 rounded-md bg-accent/10 flex items-center justify-center flex-shrink-0">
+                          <FiFile className="w-4 h-4 text-accent" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">{item?.title ?? 'Untitled Document'}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            {item?.category && <Badge variant="outline" className="text-[10px]">{item.category}</Badge>}
+                            {item?.type && <span className="text-[10px] text-muted-foreground">{item.type}</span>}
+                            {item?.date_logged && <span className="text-[10px] text-muted-foreground">{item.date_logged}</span>}
+                          </div>
+                          {item?.description && <p className="text-xs text-muted-foreground mt-1 truncate">{item.description}</p>}
+                        </div>
+                        <FiExternalLink className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+                      </a>
+                    ))}
                   </div>
                 )}
               </CardContent>

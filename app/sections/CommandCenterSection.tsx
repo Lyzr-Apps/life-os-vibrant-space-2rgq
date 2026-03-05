@@ -5,9 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FiSend, FiChevronDown, FiChevronUp, FiMessageSquare, FiExternalLink, FiCalendar } from 'react-icons/fi'
+import { FiSend, FiChevronDown, FiChevronUp, FiMessageSquare, FiExternalLink, FiCalendar, FiFileText, FiPlus, FiFile } from 'react-icons/fi'
 
 interface CommandItem {
   type?: string
@@ -43,8 +45,10 @@ interface CommandCenterSectionProps {
   chatMessages: ChatMessage[]
   onSendMessage: (message: string) => void
   onPlanMyDay: (message: string) => void
+  onCreateDoc: (title: string, content: string, category: string) => void
   loading: boolean
   planLoading: boolean
+  docCreating: boolean
   error: string | null
   useSampleData: boolean
 }
@@ -81,11 +85,15 @@ function statusColor(status?: string): string {
 }
 
 export default function CommandCenterSection(props: CommandCenterSectionProps) {
-  const { chatMessages, onSendMessage, onPlanMyDay, loading, planLoading, error, useSampleData } = props
+  const { chatMessages, onSendMessage, onPlanMyDay, onCreateDoc, loading, planLoading, docCreating, error, useSampleData } = props
   const [input, setInput] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [showDocForm, setShowDocForm] = useState(false)
+  const [docTitle, setDocTitle] = useState('')
+  const [docContent, setDocContent] = useState('')
+  const [docCategory, setDocCategory] = useState<'idea' | 'learning' | 'research'>('idea')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const isAnyLoading = loading || planLoading
+  const isAnyLoading = loading || planLoading || docCreating
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -114,14 +122,25 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
     }
   }
 
+  const handleDocCreate = () => {
+    if (!docTitle.trim() || isAnyLoading) return
+    onCreateDoc(docTitle.trim(), docContent.trim() || docTitle.trim(), docCategory)
+    setDocTitle('')
+    setDocContent('')
+    setShowDocForm(false)
+  }
+
   const recentItems = chatMessages
     .filter(m => m.role === 'agent' && m.data?.items)
     .flatMap(m => Array.isArray(m.data?.items) ? m.data.items : [])
-    .slice(-10)
+    .slice(-15)
 
   const recentAssignments = recentItems.filter(i => i?.type?.toLowerCase() === 'assignment').slice(-5)
   const recentIdeas = recentItems.filter(i => i?.type?.toLowerCase() === 'idea').slice(-5)
   const recentInternships = recentItems.filter(i => i?.type?.toLowerCase() === 'internship').slice(-5)
+
+  // Collect all doc links from recent items
+  const recentDocs = recentItems.filter(i => i?.doc_link).slice(-5)
 
   return (
     <div className="flex h-[calc(100vh-64px)]">
@@ -134,10 +153,11 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
               <div className="text-center text-muted-foreground max-w-sm">
                 <FiMessageSquare className="mx-auto mb-3 w-10 h-10 opacity-30" />
                 <p className="text-sm font-medium mb-2">Command Center</p>
-                <p className="text-xs opacity-80 mb-3">Tell me your tasks for today and hit "Plan My Day" to build your schedule with Google Calendar integration. Or use "Send" to log assignments, ideas, and more.</p>
+                <p className="text-xs opacity-80 mb-3">Tell me your tasks for today and hit &quot;Plan My Day&quot; to build your schedule with Google Calendar integration. Or use &quot;Send&quot; to log assignments, ideas, and more.</p>
                 <div className="text-xs opacity-60 space-y-1">
-                  <p>Plan: "Studied physics and math, need to do English essay, Python practice, basketball at 6pm"</p>
-                  <p>Log: "Log assignment: Math homework due Friday, 2 hours, high priority"</p>
+                  <p>Plan: &quot;Studied physics and math, need to do English essay, Python practice, basketball at 6pm&quot;</p>
+                  <p>Log: &quot;Log assignment: Math homework due Friday, 2 hours, high priority&quot;</p>
+                  <p>Doc: Use the <FiFileText className="inline w-3 h-3" /> button in the sidebar to create a Google Doc</p>
                 </div>
               </div>
             </div>
@@ -168,8 +188,8 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
                             {item?.category && <p className="text-xs text-muted-foreground">Category: {item.category}</p>}
                             {item?.date_logged && <p className="text-xs text-muted-foreground">Logged: {item.date_logged}</p>}
                             {item?.doc_link && (
-                              <a href={item.doc_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline mt-1">
-                                <FiExternalLink className="w-3 h-3" /> View in Google Docs
+                              <a href={item.doc_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-accent hover:underline mt-1 bg-accent/10 px-2 py-1 rounded">
+                                <FiFileText className="w-3 h-3" /> Open in Google Docs
                               </a>
                             )}
                             {Array.isArray(item?.distribution) && item.distribution.length > 0 && (
@@ -199,7 +219,8 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
               <div className="bg-card border border-border/30 shadow-sm rounded-lg p-3 max-w-[60%]">
                 <div className="space-y-2">
                   {planLoading && <p className="text-xs text-accent font-medium flex items-center gap-1.5"><FiCalendar className="w-3 h-3 animate-pulse" /> Building your daily plan and creating calendar events...</p>}
-                  {loading && !planLoading && <p className="text-xs text-muted-foreground">Processing...</p>}
+                  {docCreating && <p className="text-xs text-accent font-medium flex items-center gap-1.5"><FiFileText className="w-3 h-3 animate-pulse" /> Creating Google Document...</p>}
+                  {loading && !planLoading && !docCreating && <p className="text-xs text-muted-foreground">Processing...</p>}
                   <Skeleton className="h-3 w-48" /><Skeleton className="h-3 w-32" />
                 </div>
               </div>
@@ -227,18 +248,107 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
               <FiSend className="w-4 h-4" />
             </Button>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-1.5 opacity-60">Use "Plan My Day" to build your schedule with calendar integration, or "Send" to log items and ask questions.</p>
+          <p className="text-[10px] text-muted-foreground mt-1.5 opacity-60">Use &quot;Plan My Day&quot; to build your schedule with calendar integration, or &quot;Send&quot; to log items and ask questions.</p>
         </div>
       </div>
 
       {/* Side Panel */}
-      <div className={`border-l border-border/30 bg-card transition-all duration-200 ${sidebarOpen ? 'w-64' : 'w-10'}`}>
+      <div className={`border-l border-border/30 bg-card transition-all duration-200 ${sidebarOpen ? 'w-72' : 'w-10'}`}>
         <button onClick={() => setSidebarOpen(!sidebarOpen)} className="w-full p-2 text-center text-muted-foreground hover:text-foreground">
           {sidebarOpen ? <FiChevronDown className="mx-auto w-4 h-4 rotate-90" /> : <FiChevronUp className="mx-auto w-4 h-4 rotate-90" />}
         </button>
         {sidebarOpen && (
           <ScrollArea className="h-[calc(100vh-120px)]">
             <div className="p-3 space-y-4">
+              {/* Create Google Doc Button */}
+              <div>
+                <Button
+                  onClick={() => setShowDocForm(!showDocForm)}
+                  variant={showDocForm ? 'secondary' : 'outline'}
+                  className="w-full flex items-center gap-2 text-xs h-9"
+                  disabled={isAnyLoading}
+                >
+                  <FiPlus className="w-3.5 h-3.5" />
+                  <FiFileText className="w-3.5 h-3.5" />
+                  Create Google Doc
+                </Button>
+              </div>
+
+              {/* Create Doc Form */}
+              {showDocForm && (
+                <Card className="bg-secondary/30 border border-border/20">
+                  <CardContent className="p-3 space-y-2.5">
+                    <div>
+                      <Label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Title</Label>
+                      <Input
+                        value={docTitle}
+                        onChange={(e) => setDocTitle(e.target.value)}
+                        placeholder="Document title..."
+                        className="h-8 text-xs mt-1"
+                        disabled={isAnyLoading}
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Category</Label>
+                      <div className="flex gap-1.5 mt-1">
+                        {(['idea', 'learning', 'research'] as const).map(cat => (
+                          <button
+                            key={cat}
+                            onClick={() => setDocCategory(cat)}
+                            className={`px-2 py-1 rounded text-[10px] font-medium transition-colors ${docCategory === cat ? 'bg-accent text-accent-foreground' : 'bg-secondary text-muted-foreground hover:bg-secondary/80'}`}
+                          >
+                            {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <Label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Content</Label>
+                      <Textarea
+                        value={docContent}
+                        onChange={(e) => setDocContent(e.target.value)}
+                        placeholder="Document content (optional)..."
+                        className="min-h-[60px] text-xs mt-1 resize-none"
+                        rows={3}
+                        disabled={isAnyLoading}
+                      />
+                    </div>
+                    <Button
+                      onClick={handleDocCreate}
+                      disabled={!docTitle.trim() || isAnyLoading}
+                      className="w-full bg-accent text-accent-foreground hover:bg-accent/90 h-8 text-xs flex items-center gap-1.5"
+                    >
+                      <FiFileText className="w-3 h-3" />
+                      {docCreating ? 'Creating...' : 'Create Document'}
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Recent Google Docs */}
+              {recentDocs.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-medium text-muted-foreground mb-1.5 flex items-center gap-1.5">
+                    <FiFileText className="w-3 h-3" /> Recent Docs
+                  </h4>
+                  <div className="space-y-1">
+                    {recentDocs.map((d, i) => (
+                      <a
+                        key={i}
+                        href={d.doc_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 bg-secondary/50 rounded p-2 text-xs hover:bg-secondary/70 transition-colors group"
+                      >
+                        <FiFile className="w-3 h-3 text-accent flex-shrink-0" />
+                        <span className="font-medium truncate flex-1">{d?.title ?? 'Untitled'}</span>
+                        <FiExternalLink className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <h3 className="font-serif text-sm font-semibold">Recent Entries</h3>
               {recentAssignments.length > 0 && (
                 <div>
@@ -256,7 +366,14 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
                   <h4 className="text-xs font-medium text-muted-foreground mb-1.5">Ideas</h4>
                   <div className="space-y-1">{recentIdeas.map((a, i) => (
                     <div key={i} className="bg-secondary/50 rounded p-2 text-xs">
-                      <p className="font-medium">{a?.title ?? ''}</p>
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium truncate">{a?.title ?? ''}</p>
+                        {a?.doc_link && (
+                          <a href={a.doc_link} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 ml-1">
+                            <FiFileText className="w-3 h-3 text-accent" />
+                          </a>
+                        )}
+                      </div>
                       {a?.category && <Badge variant="outline" className="text-[10px] mt-0.5">{a.category}</Badge>}
                     </div>
                   ))}</div>
@@ -273,8 +390,8 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
                   ))}</div>
                 </div>
               )}
-              {recentItems.length === 0 && (
-                <p className="text-xs text-muted-foreground text-center py-4">No entries yet. Log items via the chat.</p>
+              {recentItems.length === 0 && !showDocForm && (
+                <p className="text-xs text-muted-foreground text-center py-4">No entries yet. Log items via the chat or create a Google Doc.</p>
               )}
             </div>
           </ScrollArea>
