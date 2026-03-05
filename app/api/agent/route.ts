@@ -95,6 +95,15 @@ function normalizeResponse(parsed: any): NormalizedAgentResponse {
   }
 
   if ('message' in parsed && typeof parsed.message === 'string') {
+    // If the object has other meaningful keys beyond 'message', preserve the full object as result
+    const otherKeys = Object.keys(parsed).filter(k => k !== 'message')
+    if (otherKeys.length > 0) {
+      return {
+        status: 'success',
+        result: parsed,
+        message: parsed.message,
+      }
+    }
     return {
       status: 'success',
       result: { text: parsed.message },

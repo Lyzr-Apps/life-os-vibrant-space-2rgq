@@ -187,7 +187,7 @@ export default function CommandCenterSection(props: CommandCenterSectionProps) {
                     )}
                     {msg.data?.action_taken && <p className="text-xs text-muted-foreground mt-2">Action: {msg.data.action_taken}</p>}
                     {msg.data?.reference_notes && <p className="text-xs text-muted-foreground">Notes: {msg.data.reference_notes}</p>}
-                    {!msg.data && msg.content && <p className="text-sm">{msg.content}</p>}
+                    {(!msg.data || (!msg.data.message && !(Array.isArray(msg.data.items) && msg.data.items.length > 0))) && msg.content && <p className="text-sm">{renderMarkdown(msg.content)}</p>}
                   </div>
                 )}
                 <p className="text-[10px] text-muted-foreground mt-1 opacity-50">{msg.timestamp}</p>

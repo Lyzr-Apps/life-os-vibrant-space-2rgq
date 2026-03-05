@@ -29,14 +29,29 @@ function parseAgentResponse(result: any) {
   try {
     let data = result?.response
     if (typeof data === 'string') {
-      try { data = JSON.parse(data) } catch { /* keep */ }
+      try { data = JSON.parse(data) } catch { /* keep as string */ }
     }
     if (data?.result) {
       let inner = data.result
       if (typeof inner === 'string') {
-        try { inner = JSON.parse(inner) } catch { /* keep */ }
+        try { inner = JSON.parse(inner) } catch { /* keep as string */ }
+      }
+      // If inner is an object with only a 'text' key that itself contains JSON, parse it
+      if (inner && typeof inner === 'object' && typeof inner.text === 'string') {
+        try {
+          const parsed = JSON.parse(inner.text)
+          if (parsed && typeof parsed === 'object') return parsed
+        } catch { /* not JSON text, continue */ }
+      }
+      // If inner is a plain text wrapper { text: "..." } with no structured data, wrap as message
+      if (inner && typeof inner === 'object' && Object.keys(inner).length === 1 && typeof inner.text === 'string') {
+        return { message: inner.text }
       }
       return inner
+    }
+    // Fallback: if data has a message but no result key
+    if (data && typeof data === 'object' && typeof data.message === 'string' && !data.result) {
+      return { message: data.message }
     }
     return data
   } catch {
@@ -232,7 +247,16 @@ export default function Page() {
     try {
       const result = await callAIAgent(message, COMMAND_CENTER_AGENT)
       const parsed = parseAgentResponse(result)
-      setChatMessages(prev => [...prev, { role: 'agent', content: parsed?.message ?? '', data: parsed, timestamp: format(new Date(), 'HH:mm') }])
+      // Extract a display message from the parsed response
+      const displayMessage = parsed?.message
+        ?? (typeof parsed === 'string' ? parsed : '')
+        ?? (result?.response?.message || '')
+      setChatMessages(prev => [...prev, {
+        role: 'agent',
+        content: displayMessage || 'Response received.',
+        data: parsed && typeof parsed === 'object' ? parsed : undefined,
+        timestamp: format(new Date(), 'HH:mm')
+      }])
       if (parsed && Array.isArray(parsed?.items)) {
         setTrackerItems(prev => {
           const newItems = [...prev]
